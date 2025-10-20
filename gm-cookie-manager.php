@@ -4,7 +4,7 @@
  * Plugin Name: GM Cookie Manager
  * Description: Beheer Google Consent Mode v2 cookie banner + GTM laadscripts. Inclusief private auto-updates via plugins.gewoonmedia.nl.
  * Version:     1.0.0
- * Author:      GewoonMedia
+ * Author:      Robin Timman
  * Text Domain: gm-cookie-manager
  * Requires PHP: 7.4
  */
