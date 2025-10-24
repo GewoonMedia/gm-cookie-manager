@@ -1,15 +1,20 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class GMCM_Plugin {
+class GMCM_Plugin
+{
     private static $instance = null;
     private $opt_key = 'gmcm_options';
 
-    public static function instance(){ return self::$instance ?: (self::$instance = new self()); }
+    public static function instance()
+    {
+        return self::$instance ?: (self::$instance = new self());
+    }
 
-    private function __construct(){
+    private function __construct()
+    {
         // Defaults
-        add_filter('default_option_' . $this->opt_key, function(){
+        add_filter('default_option_' . $this->opt_key, function () {
             return [
                 'gtm_id' => '',
                 'visibility' => 'once', // once | always
@@ -22,15 +27,16 @@ class GMCM_Plugin {
                 ],
                 'styling' => [
                     'borderRadius' => '10',
-                    'backgroundColor' => '#ffffff',
-                    'colorPrimary' => '#000000',
-                    'colorSecundary' => '#ffffff',
-                    'title' => [ 'fontFamily' => 'Inter', 'fontSize' => '18px', 'lineHeight' => '', 'color' => '#000000' ],
-                    'text'  => [ 'fontFamily' => 'Inter', 'fontSize' => '12px', 'lineHeight' => '' ],
+                    'backgroundColor' => '#FFFFFF',
+                    'colorPrimary'    => '#173F71',
+                    'colorSecundary'  => '#173F71',
+                    'title' => ['color' => '#111111', 'fontFamily' => 'Inter', 'fontSize' => '18px', 'lineHeight' => '', 'color' => '#000000'],
+                    'text'  => ['color' => '#111111', 'fontFamily' => 'Inter', 'fontSize' => '12px', 'lineHeight' => ''],
                     'buttons' => [
-                        'fontFamily' => 'Inter', 'borderRadius' => '6',
-                        'primary' => [ 'fontSize'=>'10px','color'=>'#ffffff','backgroundColor'=>'#000000','colorHover'=>'#000000','backgroundColorHover'=>'#ffffff' ],
-                        'secundary'=> [ 'fontSize'=>'10px','color'=>'#000000','backgroundColor'=>'#ffffff','colorHover'=>'#ffffff','backgroundColorHover'=>'#000000' ],
+                        'fontFamily' => 'Inter',
+                        'borderRadius' => '6',
+                        'primary'   => ['color' => '#FFFFFF', 'backgroundColor' => '#173F71', 'colorHover' => '#FFFFFF', 'backgroundColorHover' => '#0F3058'],
+                        'secundary' => ['color' => '#173F71', 'backgroundColor' => '#FFFFFF', 'colorHover' => '#FFFFFF', 'backgroundColorHover' => '#173F71'],
                     ],
                 ],
                 // Licentieveld (zelfde pagina als settings)
@@ -48,17 +54,20 @@ class GMCM_Plugin {
         // AJAX (optioneel – voor toekomstige server-side consent opslag)
     }
 
-    public function get_options(){
+    public function get_options()
+    {
         $opts = get_option($this->opt_key);
-        return is_array($opts)? $opts : apply_filters('default_option_' . $this->opt_key, []);
+        return is_array($opts) ? $opts : apply_filters('default_option_' . $this->opt_key, []);
     }
 
-    public function shortcode_cookie_settings($atts=[]){
+    public function shortcode_cookie_settings($atts = [])
+    {
         $a = shortcode_atts(['label' => 'Cookie-instellingen'], $atts);
         return '<a href="#" data-action="editCookieSettings">' . esc_html($a['label']) . '</a>';
     }
 
-    public function enqueue_assets(){
+    public function enqueue_assets()
+    {
         $opts = $this->get_options();
 
         if (!gmcm_bool($opts['show_for_logged_in']) && is_user_logged_in()) return; // niet voor ingelogden
@@ -84,7 +93,8 @@ class GMCM_Plugin {
         wp_add_inline_script('gmcm-js', 'window.GMCM_BOOTSTRAP = ' . wp_json_encode($data) . ';', 'before');
     }
 
-    public function print_init(){
+    public function print_init()
+    {
         $opts = $this->get_options();
         if (!gmcm_bool($opts['show_for_logged_in']) && is_user_logged_in()) return;
         // Init vanuit JS zelf: gm-cookie-manager.js leest window.GMCM_BOOTSTRAP

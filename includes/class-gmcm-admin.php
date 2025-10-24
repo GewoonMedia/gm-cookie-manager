@@ -1,27 +1,33 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
-class GMCM_Admin {
+class GMCM_Admin
+{
     private $opt_key = 'gmcm_options';
 
-    public function __construct(){
+    public function __construct()
+    {
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'register_settings']);
         add_action('admin_notices', [$this, 'maybe_notices']);
+        add_action('admin_enqueue_scripts', [$this, 'assets']);
     }
 
-    public function menu(){
+    public function menu()
+    {
         add_options_page('GM Cookie Manager', 'GM Cookie Manager', 'manage_options', 'gmcm', [$this, 'page']);
     }
 
-    public function register_settings(){
+    public function register_settings()
+    {
         register_setting('gmcm', $this->opt_key, [$this, 'sanitize']);
     }
 
-    public function sanitize($input){
+    public function sanitize($input)
+    {
         $out = get_option($this->opt_key, []);
-        $out['gtm_id'] = preg_replace('/[^A-Z0-9\-]/','', (string)($input['gtm_id'] ?? ''));
-        $out['visibility'] = in_array(($input['visibility'] ?? 'once'), ['once','always'], true) ? $input['visibility'] : 'once';
+        $out['gtm_id'] = preg_replace('/[^A-Z0-9\-]/', '', (string)($input['gtm_id'] ?? ''));
+        $out['visibility'] = in_array(($input['visibility'] ?? 'once'), ['once', 'always'], true) ? $input['visibility'] : 'once';
         $out['title'] = sanitize_text_field($input['title'] ?? '');
         $out['show_for_logged_in'] = gmcm_bool($input['show_for_logged_in'] ?? 0) ? 1 : 0;
         $out['css_url'] = esc_url_raw($input['css_url'] ?? '');
@@ -35,7 +41,7 @@ class GMCM_Admin {
         // Styling (subset; rest doorgegeven via JS variables)
         $s = $input['styling'] ?? [];
         $out['styling'] = [
-            'borderRadius' => preg_replace('/[^0-9px%\.]/','', (string)($s['borderRadius'] ?? '10')),
+            'borderRadius' => preg_replace('/[^0-9px%\.]/', '', (string)($s['borderRadius'] ?? '10')),
             'backgroundColor' => gmcm_sanitize_hex($s['backgroundColor'] ?? '#ffffff'),
             'colorPrimary' => gmcm_sanitize_hex($s['colorPrimary'] ?? '#000000'),
             'colorSecundary' => gmcm_sanitize_hex($s['colorSecundary'] ?? '#ffffff'),
@@ -52,7 +58,7 @@ class GMCM_Admin {
             ],
             'buttons' => [
                 'fontFamily' => sanitize_text_field($s['buttons']['fontFamily'] ?? 'Inter'),
-                'borderRadius' => preg_replace('/[^0-9px%\.]/','', (string)($s['buttons']['borderRadius'] ?? '6')),
+                'borderRadius' => preg_replace('/[^0-9px%\.]/', '', (string)($s['buttons']['borderRadius'] ?? '6')),
                 'primary' => [
                     'fontSize' => sanitize_text_field($s['buttons']['primary']['fontSize'] ?? '10px'),
                     'color' => gmcm_sanitize_hex($s['buttons']['primary']['color'] ?? '#ffffff'),
@@ -69,6 +75,19 @@ class GMCM_Admin {
                 ],
             ],
         ];
+        $out['styling']['title']['color'] = gmcm_sanitize_hex($s['title']['color'] ?? '#111111');
+        $out['styling']['text']['color']  = gmcm_sanitize_hex($s['text']['color'] ?? '#111111');
+
+        $out['styling']['buttons']['primary']['color']                 = gmcm_sanitize_hex($s['buttons']['primary']['color'] ?? '#FFFFFF');
+        $out['styling']['buttons']['primary']['backgroundColor']       = gmcm_sanitize_hex($s['buttons']['primary']['backgroundColor'] ?? '#173F71');
+        $out['styling']['buttons']['primary']['colorHover']            = gmcm_sanitize_hex($s['buttons']['primary']['colorHover'] ?? '#FFFFFF');
+        $out['styling']['buttons']['primary']['backgroundColorHover']  = gmcm_sanitize_hex($s['buttons']['primary']['backgroundColorHover'] ?? '#0F3058');
+
+        $out['styling']['buttons']['secundary']['color']               = gmcm_sanitize_hex($s['buttons']['secundary']['color'] ?? '#173F71');
+        $out['styling']['buttons']['secundary']['backgroundColor']     = gmcm_sanitize_hex($s['buttons']['secundary']['backgroundColor'] ?? '#FFFFFF');
+        $out['styling']['buttons']['secundary']['colorHover']          = gmcm_sanitize_hex($s['buttons']['secundary']['colorHover'] ?? '#FFFFFF');
+        $out['styling']['buttons']['secundary']['backgroundColorHover'] = gmcm_sanitize_hex($s['buttons']['secundary']['backgroundColorHover'] ?? '#173F71');
+
 
         // Licentie
         $out['license_key'] = sanitize_text_field($input['license_key'] ?? '');
@@ -76,7 +95,8 @@ class GMCM_Admin {
         return $out;
     }
 
-    public function maybe_notices(){
+    public function maybe_notices()
+    {
         if (!current_user_can('manage_options')) return;
         $opts = get_option($this->opt_key, []);
         if (empty($opts['gtm_id'])) {
@@ -84,10 +104,11 @@ class GMCM_Admin {
         }
     }
 
-    public function page(){
+    public function page()
+    {
         if (!current_user_can('manage_options')) return;
         $o = get_option($this->opt_key);
-        ?>
+?>
         <div class="wrap">
             <h1>GM Cookie Manager</h1>
             <form method="post" action="options.php">
@@ -102,8 +123,8 @@ class GMCM_Admin {
                     <tr>
                         <th scope="row">Zichtbaarheid</th>
                         <td>
-                            <label><input type="radio" name="<?php echo esc_attr($this->opt_key); ?>[visibility]" value="once" <?php checked(($o['visibility'] ?? 'once'),'once'); ?>> Eén keer tonen</label><br/>
-                            <label><input type="radio" name="<?php echo esc_attr($this->opt_key); ?>[visibility]" value="always" <?php checked(($o['visibility'] ?? 'once'),'always'); ?>> Altijd tonen (voor testen)</label>
+                            <label><input type="radio" name="<?php echo esc_attr($this->opt_key); ?>[visibility]" value="once" <?php checked(($o['visibility'] ?? 'once'), 'once'); ?>> Eén keer tonen</label><br />
+                            <label><input type="radio" name="<?php echo esc_attr($this->opt_key); ?>[visibility]" value="always" <?php checked(($o['visibility'] ?? 'once'), 'always'); ?>> Altijd tonen (voor testen)</label>
                         </td>
                     </tr>
                     <tr>
@@ -132,40 +153,51 @@ class GMCM_Admin {
                     </tr>
                 </table>
 
-                <h2 class="title">Styling</h2>
+                <h2 class="title">Kleuren</h2>
                 <table class="form-table" role="presentation">
                     <tr>
-                        <th scope="row">Algemeen</th>
+                        <th>Banner</th>
                         <td>
-                            <label>Ronding<br><input name="<?php echo esc_attr($this->opt_key); ?>[styling][borderRadius]" type="text" value="<?php echo esc_attr($o['styling']['borderRadius'] ?? '10'); ?>" class="small-text" /></label>
-                            <label>Background<br><input name="<?php echo esc_attr($this->opt_key); ?>[styling][backgroundColor]" type="text" value="<?php echo esc_attr($o['styling']['backgroundColor'] ?? '#ffffff'); ?>" class="regular-text code" /></label>
-                            <label>Primary<br><input name="<?php echo esc_attr($this->opt_key); ?>[styling][colorPrimary]" type="text" value="<?php echo esc_attr($o['styling']['colorPrimary'] ?? '#000000'); ?>" class="regular-text code" /></label>
-                            <label>Secundary<br><input name="<?php echo esc_attr($this->opt_key); ?>[styling][colorSecundary]" type="text" value="<?php echo esc_attr($o['styling']['colorSecundary'] ?? '#ffffff'); ?>" class="regular-text code" /></label>
+                            Achtergrond <input id="gmcm_bg" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][backgroundColor]" value="<?php echo esc_attr($o['styling']['backgroundColor'] ?? '#FFFFFF'); ?>" />
+                            Tekst <input id="gmcm_text_color" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[text][color]" value="<?php echo esc_attr($o['text']['color'] ?? '#111111'); ?>" />
+                            Titel <input id="gmcm_title_color" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][title][color]" value="<?php echo esc_attr($o['styling']['title']['color'] ?? '#111111'); ?>" />
                         </td>
                     </tr>
+
                     <tr>
-                        <th scope="row">Titel</th>
+                        <th>Primary knop (“Akkoord”)</th>
                         <td>
-                            <label>Font family <input name="<?php echo esc_attr($this->opt_key); ?>[styling][title][fontFamily]" type="text" value="<?php echo esc_attr($o['styling']['title']['fontFamily'] ?? 'Inter'); ?>" class="regular-text" /></label>
-                            <label>Font size <input name="<?php echo esc_attr($this->opt_key); ?>[styling][title][fontSize]" type="text" value="<?php echo esc_attr($o['styling']['title']['fontSize'] ?? '18px'); ?>" class="small-text" /></label>
-                            <label>Kleur <input name="<?php echo esc_attr($this->opt_key); ?>[styling][title][color]" type="text" value="<?php echo esc_attr($o['styling']['title']['color'] ?? '#000000'); ?>" class="regular-text code" /></label>
+                            Tekst <input id="gmcm_primary_color" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][primary][color]" value="<?php echo esc_attr($o['styling']['buttons']['primary']['color'] ?? '#FFFFFF'); ?>" />
+                            Achtergrond <input id="gmcm_primary_bg" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][primary][backgroundColor]" value="<?php echo esc_attr($o['styling']['buttons']['primary']['backgroundColor'] ?? '#173F71'); ?>" />
+                            Hover-achtergrond <input class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][primary][backgroundColorHover]" value="<?php echo esc_attr($o['styling']['buttons']['primary']['backgroundColorHover'] ?? '#0F3058'); ?>" />
                         </td>
                     </tr>
+
                     <tr>
-                        <th scope="row">Tekst</th>
+                        <th>Secondary knop (“Weiger/Instellen”)</th>
                         <td>
-                            <label>Font family <input name="<?php echo esc_attr($this->opt_key); ?>[styling][text][fontFamily]" type="text" value="<?php echo esc_attr($o['styling']['text']['fontFamily'] ?? 'Inter'); ?>" class="regular-text" /></label>
-                            <label>Font size <input name="<?php echo esc_attr($this->opt_key); ?>[styling][text][fontSize]" type="text" value="<?php echo esc_attr($o['styling']['text']['fontSize'] ?? '12px'); ?>" class="small-text" /></label>
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Buttons</th>
-                        <td>
-                            <label>Font family <input name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][fontFamily]" type="text" value="<?php echo esc_attr($o['styling']['buttons']['fontFamily'] ?? 'Inter'); ?>" class="regular-text" /></label>
-                            <label>Ronding <input name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][borderRadius]" type="text" value="<?php echo esc_attr($o['styling']['buttons']['borderRadius'] ?? '6'); ?>" class="small-text" /></label>
+                            Tekst/outline <input id="gmcm_second_color" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][secundary][color]" value="<?php echo esc_attr($o['styling']['buttons']['secundary']['color'] ?? '#173F71'); ?>" />
+                            Achtergrond <input id="gmcm_second_bg" class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][secundary][backgroundColor]" value="<?php echo esc_attr($o['styling']['buttons']['secundary']['backgroundColor'] ?? '#FFFFFF'); ?>" />
+                            Hover-achtergrond <input class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][secundary][backgroundColorHover]" value="<?php echo esc_attr($o['styling']['buttons']['secundary']['backgroundColorHover'] ?? '#173F71'); ?>" />
+                            Hover-tekst <input class="gmcm-color" type="text" name="<?php echo esc_attr($this->opt_key); ?>[styling][buttons][secundary][colorHover]" value="<?php echo esc_attr($o['styling']['buttons']['secundary']['colorHover'] ?? '#FFFFFF'); ?>" />
                         </td>
                     </tr>
                 </table>
+
+                <h3>Live preview</h3>
+                <div id="gmcm-preview" style="border:1px solid #ddd;border-radius:12px;padding:16px;max-width:720px;">
+                    <div class="title" style="font-weight:700;font-size:18px;margin-bottom:8px;">Voorbeeld titel</div>
+                    <div class="txt" style="margin-bottom:12px;">Voorbeeldtekst over cookies en privacy.</div>
+                    <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-primary" style="padding:8px 16px;border:1px solid #173F71;border-radius:8px;background:#173F71;color:#fff;">Akkoord</button>
+                        <button type="button" class="btn-second" style="padding:8px 16px;border:1px solid #173F71;border-radius:8px;background:#fff;color:#173F71;">Weiger</button>
+                        <button type="button" class="btn-second" style="padding:8px 16px;border:1px solid #173F71;border-radius:8px;background:#fff;color:#173F71;">Zelf instellen</button>
+                    </div>
+                </div>
+                <p class="description">
+                    <strong>Uitleg:</strong> “Primary” = hoofdactie (Akkoord). “Secondary” = Weiger/Zelf instellen (outline). Hover-kleuren worden toegepast bij muis-over.
+                </p>
+
 
                 <h2 class="title">Licentie & Updates</h2>
                 <table class="form-table" role="presentation">
@@ -184,6 +216,39 @@ class GMCM_Admin {
             <hr>
             <p><strong>Shortcode:</strong> <code>[gm_cookie_settings label="Cookie-instellingen"]</code> plaatst een link die de banner heropent.</p>
         </div>
-        <?php
+<?php
+    }
+    public function assets($hook)
+    {
+        if ($hook !== 'settings_page_gmcm') return;
+        wp_enqueue_style('wp-color-picker');
+        wp_enqueue_script('wp-color-picker');
+        wp_add_inline_script('wp-color-picker', "
+            jQuery(function($){
+            $('.gmcm-color').wpColorPicker({
+                change: function(){ gmcmPreview(); },
+                clear: function(){ gmcmPreview(); }
+            });
+            function gmcmPreview(){
+                var p = $('#gmcm-preview');
+                if(!p.length) return;
+                var get = function(id){ return $(id).val()||''; };
+                p.css('background', get('#gmcm_bg'));
+                p.find('.title').css('color', get('#gmcm_title_color'));
+                p.find('.txt').css('color', get('#gmcm_text_color'));
+                // primary
+                p.find('.btn-primary')
+                .css('background', get('#gmcm_primary_bg'))
+                .css('border-color', get('#gmcm_primary_bg'))
+                .css('color', get('#gmcm_primary_color'));
+                // secondary
+                p.find('.btn-second')
+                .css('background', get('#gmcm_second_bg'))
+                .css('border-color', get('#gmcm_second_color'))
+                .css('color', get('#gmcm_second_color'));
+            }
+            gmcmPreview();
+            });
+        ");
     }
 }

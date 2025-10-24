@@ -54,6 +54,8 @@
       cssVar('buttonSecundaryBackgroundcolor', s.buttons && s.buttons.secundary && s.buttons.secundary.backgroundColor)+
       cssVar('buttonSecundaryColorHover', s.buttons && s.buttons.secundary && s.buttons.secundary.colorHover)+
       cssVar('buttonSecundaryBackgroundcolorHover', s.buttons && s.buttons.secundary && s.buttons.secundary.backgroundColorHover)+
+      cssVar('colorPrimaryHover', s.buttons && s.buttons.primary && s.buttons.primary.colorHover ? s.buttons.primary.colorHover : s.colorPrimary ? s.colorPrimary : '') +
+      cssVar('textColor', s.text && s.text.color)+
       "}\n";
     var el = document.createElement('style'); el.type='text/css'; el.appendChild(document.createTextNode(css)); document.head.appendChild(el);
   })();
@@ -63,12 +65,12 @@
       '  <div class="gm-cookies__main gm-cookies__main--all">\n' +
       '    <span class="gm-cookies__title">'+ (options.title||'Cookies') +'</span>\n' +
       '    <div class="gm-cookies__content">\n' +
-      '      <p>Wij maken gebruik van cookies om de website optimaal te laten werken. Lees meer over <a href="'+(options.links.cookies||'/cookies')+'">cookies</a> en <a href="'+(options.links.privacy||'/privacy-beleid')+'">privacybeleid</a>.</p>\n' +
+      '      <p>Wij maken gebruik van cookies om de website optimaal te laten werken.<br />Lees meer over <a href="'+(options.links.cookies||'/cookies')+'">cookies</a> en <a href="'+(options.links.privacy||'/privacy-beleid')+'">privacybeleid</a>.</p>\n' +
       '    </div>\n' +
       '    <div class="gm-cookies__actions">\n' +
       '      <button id="gm-accept-all" class="gm-cookies__button gm-cookies__button--primary"><span>Akkoord</span></button>\n' +
-      '      <button id="gm-decline-all" class="gm-cookies__button gm-cookies__button--primary"><span>Weiger</span></button>\n' +
-      '      <button id="gm-open-self" class="gm-cookies__button gm-cookies__button--secundary"><span>Zelf instellen</span></button>\n' +
+      '      <button id="gm-decline-all" class="gm-cookies__button gm-cookies__button--secundary"><span>Weiger</span></button>\n' +
+      '      <button id="gm-open-self" class="gm-cookies__button gm-cookies__button--link"><span>Zelf instellen</span></button>\n' +
       '    </div>\n' +
       '  </div>\n' +
       '  <div class="gm-cookies__main gm-cookies__main--self">\n' +
@@ -93,8 +95,8 @@
       '    </div>\n' +
       '    <div class="gm-cookies__actions">\n' +
       '      <button id="gm-accept-selected" class="gm-cookies__button gm-cookies__button--primary"><span>Accepteren</span></button>\n' +
-      '      <button id="gm-decline-self" class="gm-cookies__button gm-cookies__button--primary"><span>Alles weigeren</span></button>\n' +
-      '      <button id="gm-later" class="gm-cookies__button gm-cookies__button--secundary"><span>Later</span></button>\n' +
+      '      <button id="gm-decline-self" class="gm-cookies__button gm-cookies__button--primary"><span>Voorkeuren opslaan</span></button>\n' +
+      // '      <button id="gm-later" class="gm-cookies__button gm-cookies__button--secundary"><span>Later</span></button>\n' +
       '    </div>\n' +
       '  </div>\n' +
       '</div>';
